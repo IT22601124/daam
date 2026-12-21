@@ -28,6 +28,8 @@ class SettingsProvider extends ChangeNotifier {
   late AppLanguage _language;
   late AiDifficulty _selectedDifficulty;
   late bool _hasSeenGuidelines;
+  late String _playerName;
+  String? _activeOnlineRoom;
   final Map<AiDifficulty, DifficultyStats> _stats = {};
 
   bool get soundEnabled => _soundEnabled;
@@ -42,6 +44,8 @@ class SettingsProvider extends ChangeNotifier {
   AppStrings get strings => AppStrings(_language);
   AiDifficulty get selectedDifficulty => _selectedDifficulty;
   bool get hasSeenGuidelines => _hasSeenGuidelines;
+  String get playerName => _playerName;
+  String? get activeOnlineRoom => _activeOnlineRoom;
 
   DifficultyStats statsFor(AiDifficulty difficulty) =>
       _stats[difficulty] ?? const DifficultyStats();
@@ -68,6 +72,8 @@ class SettingsProvider extends ChangeNotifier {
     _language = _storage.language;
     _selectedDifficulty = _storage.lastDifficulty;
     _hasSeenGuidelines = _storage.hasSeenGuidelines;
+    _playerName = _storage.playerName;
+    _activeOnlineRoom = _storage.activeOnlineRoom;
 
     for (final diff in AiDifficulty.values) {
       _stats[diff] = _storage.getStats(diff);
@@ -148,6 +154,22 @@ class SettingsProvider extends ChangeNotifier {
     if (_hasSeenGuidelines) return;
     _hasSeenGuidelines = true;
     await _storage.setHasSeenGuidelines(true);
+    notifyListeners();
+  }
+
+  Future<void> setPlayerName(String name) async {
+    final trimmed = name.trim();
+    if (_playerName == trimmed) return;
+    _playerName = trimmed;
+    await _storage.setPlayerName(trimmed);
+    notifyListeners();
+  }
+
+  Future<void> setActiveOnlineRoom(String? roomCode) async {
+    final normalized = (roomCode == null || roomCode.isEmpty) ? null : roomCode;
+    if (_activeOnlineRoom == normalized) return;
+    _activeOnlineRoom = normalized;
+    await _storage.setActiveOnlineRoom(normalized);
     notifyListeners();
   }
 

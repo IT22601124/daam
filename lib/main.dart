@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app/app.dart';
+import 'firebase_options.dart';
+import 'services/firebase_bootstrap.dart';
 import 'services/sound_service.dart';
 import 'services/storage_service.dart';
 
@@ -17,6 +19,9 @@ Future<void> main() async {
 
   final storageService = await StorageService.init();
   final soundService = SoundService();
+  await FirebaseBootstrap.initializeSafe(
+    options: DefaultFirebaseOptions.currentPlatformOrNull,
+  );
 
   runApp(
     DaamApp(

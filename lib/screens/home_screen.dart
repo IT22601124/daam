@@ -13,6 +13,7 @@ import 'best_scores_screen.dart';
 import 'difficulty_screen.dart';
 import 'game_screen.dart';
 import 'how_to_play_screen.dart';
+import 'online_lobby_screen.dart';
 import 'settings_screen.dart';
 
 /// Main Menu Screen for the Sri Lankan Daam offline mobile game.
@@ -78,7 +79,23 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    // Secondary CTA: Difficulty Selection
+                    // Secondary CTA: Online Multiplayer (2 Devices)
+                    _MenuActionTile(
+                      icon: Icons.public_rounded,
+                      iconColor: AppColors.accentEmerald,
+                      title: strings.onlineMultiplayer,
+                      subtitle: strings.onlineMultiplayerSubtitle,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const OnlineLobbyScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Difficulty Selection
                     _MenuActionTile(
                       icon: Icons.tune_rounded,
                       iconColor: AppColors.accentTeal,

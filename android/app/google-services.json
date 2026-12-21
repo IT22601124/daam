@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "902521267132",
+    "project_id": "daam-b6392",
+    "storage_bucket": "daam-b6392.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902521267132:android:d69b7d50d57397a36b41b9",
+        "android_client_info": {
+          "package_name": "com.daam.daam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrRx4z2l2attSNTVZ71GNqH6ZGBOzQ7W4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

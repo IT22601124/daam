@@ -116,6 +116,23 @@ class StorageService {
   Future<void> setHasSeenGuidelines(bool value) =>
       _prefs.setBool(GameConstants.keyHasSeenGuidelines, value);
 
+  String get playerName =>
+      _prefs.getString(GameConstants.keyPlayerName) ?? '';
+  Future<void> setPlayerName(String value) =>
+      _prefs.setString(GameConstants.keyPlayerName, value.trim());
+
+  String? get activeOnlineRoom {
+    final code = _prefs.getString(GameConstants.keyActiveOnlineRoom);
+    return (code == null || code.isEmpty) ? null : code;
+  }
+
+  Future<void> setActiveOnlineRoom(String? roomCode) {
+    if (roomCode == null || roomCode.isEmpty) {
+      return _prefs.remove(GameConstants.keyActiveOnlineRoom);
+    }
+    return _prefs.setString(GameConstants.keyActiveOnlineRoom, roomCode);
+  }
+
   // --- Best Scores & Match Statistics ---
 
   DifficultyStats getStats(AiDifficulty difficulty) {

@@ -28,5 +28,7 @@ class GameConstants {
   static const String keyLanguage = 'daam_language';
   static const String keyLastDifficulty = 'daam_last_difficulty';
   static const String keyHasSeenGuidelines = 'daam_has_seen_guidelines';
+  static const String keyPlayerName = 'daam_player_name';
+  static const String keyActiveOnlineRoom = 'daam_active_online_room';
   static const String keyStatsPrefix = 'daam_stats_';
 }

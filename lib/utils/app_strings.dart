@@ -1,5 +1,7 @@
 import '../models/difficulty.dart';
 import '../models/game_state.dart';
+import '../models/online_match.dart';
+import '../services/online_match_service.dart';
 import 'app_colors.dart';
 
 /// Supported UI languages for Sri Lankan Daam.
@@ -51,6 +53,12 @@ class AppStrings {
   String get offlineFooterBadge => _t(
         '100% Offline • 12×12 Classic Daam',
         '100% නොබැඳි • 12×12 සාම්ප්‍රදායික දාම්',
+      );
+  String get onlineMultiplayer =>
+      _t('Online Multiplayer', 'ඔන්ලයින් බහු-ක්‍රීඩක');
+  String get onlineMultiplayerSubtitle => _t(
+        'Play 2-player matches over the internet',
+        'අන්තර්ජාලය හරහා මිතුරන් සමඟ ක්‍රීඩා කරන්න',
       );
 
   // --- Main Menu ---
@@ -496,4 +504,133 @@ class AppStrings {
           ),
         ),
       ];
+
+  // --- Online Multiplayer ---
+  String get onlineLobbyTitle =>
+      _t('Online Multiplayer', 'ඔන්ලයින් බහු-ක්‍රීඩක');
+  String get playerNameLabel => _t('Your Name', 'ඔබේ නම');
+  String get playerNameHint =>
+      _t('Enter display name (e.g. Kasun)', 'ඔබේ නම ඇතුළත් කරන්න');
+  String get defaultPlayerName => _t('Player', 'ක්‍රීඩකයා');
+  String get opponentFallback => _t('Opponent', 'ප්‍රතිවාදියා');
+  String get quickMatchTitle => _t('Quick Match', 'ක්ෂණික තරඟය');
+  String get quickMatchDescription => _t(
+        'Automatically match with another player online',
+        'අන්තර්ජාලයේ සිටින වෙනත් ක්‍රීඩකයෙකු සමඟ සම්බන්ධ වන්න',
+      );
+  String get findMatch => _t('Find Opponent', 'ප්‍රතිවාදියෙකු සොයන්න');
+  String get searchingOpponent =>
+      _t('Searching for an opponent...', 'ප්‍රතිවාදියෙකු සොයමින්...');
+  String get createRoomTitle => _t('Create Room', 'කාමරයක් සාදන්න');
+  String get createRoomDescription => _t(
+        'Generate a 6-digit code and invite a friend',
+        'අංක 6 ක කේතයක් සාදා මිතුරෙකුට ආරාධනා කරන්න',
+      );
+  String get joinRoomTitle => _t('Join Room', 'කාමරයකට එක්වන්න');
+  String get joinRoomDescription => _t(
+        'Enter your friend\'s 6-digit room code',
+        'මිතුරාගේ අංක 6 ක කාමර කේතය ඇතුළත් කරන්න',
+      );
+  String get roomCodeHint => _t('6-digit room code', 'අංක 6 ක කේතය');
+  String get join => _t('Join', 'එක්වන්න');
+  String get waitingForOpponent =>
+      _t('Waiting for opponent to join...', 'ප්‍රතිවාදියා එක්වන තුරු රැඳී සිටින්න...');
+  String get shareRoomCodeHint => _t(
+        'Share this room code with your friend:',
+        'මෙම කේතය ඔබේ මිතුරා සමඟ බෙදාගන්න:',
+      );
+  String get copyCode => _t('Copy Code', 'කේතය පිටපත් කරන්න');
+  String get codeCopied => _t('Room code copied!', 'කාමර කේතය පිටපත් විය!');
+  String get cancelWaiting => _t('Cancel', 'අවලංගු කරන්න');
+  String get rejoinActiveMatch =>
+      _t('Rejoin Active Match', 'පවතින තරඟයට නැවත එක්වන්න');
+  String rejoinRoomSubtitle(String code) =>
+      _t('Room #$code is still in progress', 'කාමර #$code තවමත් ක්‍රියාත්මකයි');
+  String get firebaseSetupTitle =>
+      _t('Firebase Setup Required', 'Firebase සැකසුම අවශ්‍යයි');
+  String get firebaseSetupBody => _t(
+        'Connect your Firebase project (Realtime Database + Anonymous Auth) by running "flutterfire configure" or adding google-services.json / GoogleService-Info.plist to enable live online matches.',
+        'ඔන්ලයින් තරඟ සක්‍රිය කිරීමට Firebase ව්‍යාපෘතියක් (Realtime Database + Anonymous Auth) සම්බන්ධ කරන්න.',
+      );
+
+  String roomHeader(String code) => _t('ROOM #$code', 'කාමරය #$code');
+  String moveCountLabel(int moves) => _t('Move $moves', 'පියවර $moves');
+  String turnTimerBadge(int seconds) => '${seconds}s';
+  String get opponentTurn => _t('Opponent\'s Turn', 'ප්‍රතිවාදී වාරය');
+  String get opponentOnline => _t('Online', 'සබැඳි');
+  String get opponentReconnecting => _t('Reconnecting...', 'නැවත සම්බන්ධ වෙමින්...');
+  String get opponentWins => _t('Opponent Wins', 'ප්‍රතිවාදියා දිනුවා');
+  String winnerOnline(String name) => _t('Winner: $name', 'ජයග්‍රාහකයා: $name');
+  String get opponentCaptured => _t('Opponent Captured', 'ප්‍රතිවාදියා කැපූ');
+  String get resign => _t('Resign', 'පරාජය පිළිගන්න');
+  String get resignDialogTitle => _t('Resign Match?', 'තරඟයෙන් පරාජය පිළිගන්නද?');
+  String get resignDialogBody => _t(
+        'Your opponent will be declared the winner of this online match.',
+        'මෙම ඔන්ලයින් තරඟයේ ජයග්‍රාහකයා ලෙස ඔබේ ප්‍රතිවාදියා නම් කෙරේ.',
+      );
+  String get leaveOnlineDialogBody => _t(
+        'Leave the board? You can rejoin from the Online Lobby while the match is still active.',
+        'පුවරුවෙන් ඉවත් වන්නද? තරඟය ක්‍රියාත්මකව පවතින තුරු ඔන්ලයින් ලොබියෙන් නැවත එක්විය හැක.',
+      );
+  String get backToLobby => _t('Back to Online Lobby', 'ඔන්ලයින් ලොබියට');
+  String get newOnlineMatch => _t('New Online Match', 'නව ඔන්ලයින් තරඟයක්');
+  String get sendingMove => _t('Syncing move...', 'පියවර සමමුහුර්ත වෙමින්...');
+
+  String onlineEndReasonDescription(OnlineEndReason reason) {
+    switch (reason) {
+      case OnlineEndReason.none:
+        return '';
+      case OnlineEndReason.allPiecesCaptured:
+        return endReasonDescription(GameEndReason.allPiecesCaptured);
+      case OnlineEndReason.noLegalMoves:
+        return endReasonDescription(GameEndReason.noLegalMoves);
+      case OnlineEndReason.threefoldRepetition:
+        return endReasonDescription(GameEndReason.threefoldRepetition);
+      case OnlineEndReason.kingOnlyMoveLimit:
+        return endReasonDescription(GameEndReason.kingOnlyMoveLimit);
+      case OnlineEndReason.resigned:
+        return _t('Match ended by resignation.', 'පරාජය පිළිගැනීමෙන් තරඟය අවසන් විය.');
+      case OnlineEndReason.timeout:
+        return _t('Turn timer expired.', 'වාර කාලය අවසන් විය.');
+      case OnlineEndReason.abandoned:
+        return _t('Opponent left the match.', 'ප්‍රතිවාදියා තරඟයෙන් ඉවත් විය.');
+    }
+  }
+
+  String onlineErrorMessage(OnlineMatchErrorCode code) {
+    switch (code) {
+      case OnlineMatchErrorCode.notConfigured:
+        return firebaseSetupBody;
+      case OnlineMatchErrorCode.authFailed:
+        return _t(
+          'Anonymous sign-in failed. Enable Anonymous Auth in Firebase Console.',
+          'පිවිසුම අසාර්ථකයි. Firebase හි Anonymous Auth සක්‍රිය කරන්න.',
+        );
+      case OnlineMatchErrorCode.roomNotFound:
+        return _t(
+          'Room not found. Please double-check the 6-digit code.',
+          'කාමරය හමු නොවීය. අංක 6 ක කේතය නිවැරදිදැයි පරීක්ෂා කරන්න.',
+        );
+      case OnlineMatchErrorCode.roomFull:
+        return _t(
+          'This room already has two players.',
+          'මෙම කාමරයේ දැනටමත් ක්‍රීඩකයන් දෙදෙනෙකු සිටී.',
+        );
+      case OnlineMatchErrorCode.roomAlreadyFinished:
+        return _t(
+          'This match has already ended.',
+          'මෙම තරඟය දැනටමත් අවසන් වී ඇත.',
+        );
+      case OnlineMatchErrorCode.notYourTurn:
+        return _t(
+          'Please wait for your turn.',
+          'කරුණාකර ඔබේ වාරය එනතුරු රැඳී සිටින්න.',
+        );
+      case OnlineMatchErrorCode.networkError:
+        return _t(
+          'Network error. Please check your internet connection and try again.',
+          'ජාල දෝෂයකි. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+        );
+    }
+  }
 }

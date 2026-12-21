@@ -27,6 +27,7 @@ class DaamBoard extends StatelessWidget {
     this.showCoordinates = true,
     this.showHints = true,
     this.isInteractive = true,
+    this.flipBoard = false,
     this.animatingPiece,
     this.animatingMove,
     this.animationProgress = 1.0,
@@ -45,6 +46,9 @@ class DaamBoard extends StatelessWidget {
   final bool showCoordinates;
   final bool showHints;
   final bool isInteractive;
+
+  /// When true, renders the board rotated 180° so Dark plays from the bottom.
+  final bool flipBoard;
 
   /// Optional currently-animating piece (for smooth hop-by-hop movement).
   final Piece? animatingPiece;
@@ -113,6 +117,7 @@ class DaamBoard extends StatelessWidget {
                               showHints ? forcedCaptureOrigins : const {},
                           lastMove: lastMove,
                           showCoordinates: showCoordinates,
+                          flipBoard: flipBoard,
                         ),
                       ),
                     ),
@@ -173,10 +178,15 @@ class DaamBoard extends StatelessWidget {
       return;
     }
 
-    final col = (dx / cellSize).floor().clamp(0, board.size - 1);
-    final row = (dy / cellSize).floor().clamp(0, board.size - 1);
+    final visualCol = (dx / cellSize).floor().clamp(0, board.size - 1);
+    final visualRow = (dy / cellSize).floor().clamp(0, board.size - 1);
+    final row = flipBoard ? board.size - 1 - visualRow : visualRow;
+    final col = flipBoard ? board.size - 1 - visualCol : visualCol;
     onSquareTapped(BoardPosition(row, col));
   }
+
+  double _visualRow(double row) => flipBoard ? (board.size - 1) - row : row;
+  double _visualCol(double col) => flipBoard ? (board.size - 1) - col : col;
 
   Widget _buildPositionedPiece({
     required BoardPosition pos,
@@ -187,8 +197,8 @@ class DaamBoard extends StatelessWidget {
     bool isForcedHint = false,
     double opacity = 1.0,
   }) {
-    final left = framePadding + pos.col * cellSize;
-    final top = framePadding + pos.row * cellSize;
+    final left = framePadding + _visualCol(pos.col.toDouble()) * cellSize;
+    final top = framePadding + _visualRow(pos.row.toDouble()) * cellSize;
 
     return Positioned(
       left: left,
@@ -236,8 +246,8 @@ class DaamBoard extends StatelessWidget {
     final liftScale = 1.0 + (move.isCapture ? 0.16 : 0.08) * arc;
     final liftDy = -(move.isCapture ? cellSize * 0.16 : cellSize * 0.07) * arc;
 
-    final left = framePadding + col * cellSize;
-    final top = framePadding + row * cellSize + liftDy;
+    final left = framePadding + _visualCol(col) * cellSize;
+    final top = framePadding + _visualRow(row) * cellSize + liftDy;
 
     return Positioned(
       left: left,
@@ -268,6 +278,7 @@ class _DaamBoardPainter extends CustomPainter {
     required this.forcedCaptureOrigins,
     required this.lastMove,
     required this.showCoordinates,
+    required this.flipBoard,
   });
 
   final Board board;
@@ -280,6 +291,7 @@ class _DaamBoardPainter extends CustomPainter {
   final Set<BoardPosition> forcedCaptureOrigins;
   final Move? lastMove;
   final bool showCoordinates;
+  final bool flipBoard;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -318,13 +330,15 @@ class _DaamBoardPainter extends CustomPainter {
 
     for (int r = 0; r < board.size; r++) {
       for (int c = 0; c < board.size; c++) {
+        final boardRow = flipBoard ? board.size - 1 - r : r;
+        final boardCol = flipBoard ? board.size - 1 - c : c;
         final rect = Rect.fromLTWH(
           framePadding + c * cellSize,
           framePadding + r * cellSize,
           cellSize,
           cellSize,
         );
-        final isDark = board.isDarkSquare(r, c);
+        final isDark = board.isDarkSquare(boardRow, boardCol);
         canvas.drawRect(rect, isDark ? darkPaint : lightPaint);
 
         // Subtle tactile texture lines on dark playable squares
@@ -455,18 +469,22 @@ class _DaamBoardPainter extends CustomPainter {
   }
 
   Rect _squareRect(BoardPosition pos, double cellSize) {
+    final visualRow = flipBoard ? board.size - 1 - pos.row : pos.row;
+    final visualCol = flipBoard ? board.size - 1 - pos.col : pos.col;
     return Rect.fromLTWH(
-      framePadding + pos.col * cellSize,
-      framePadding + pos.row * cellSize,
+      framePadding + visualCol * cellSize,
+      framePadding + visualRow * cellSize,
       cellSize,
       cellSize,
     );
   }
 
   Offset _squareCenter(BoardPosition pos, double cellSize) {
+    final visualRow = flipBoard ? board.size - 1 - pos.row : pos.row;
+    final visualCol = flipBoard ? board.size - 1 - pos.col : pos.col;
     return Offset(
-      framePadding + (pos.col + 0.5) * cellSize,
-      framePadding + (pos.row + 0.5) * cellSize,
+      framePadding + (visualCol + 0.5) * cellSize,
+      framePadding + (visualRow + 0.5) * cellSize,
     );
   }
 
@@ -483,9 +501,10 @@ class _DaamBoardPainter extends CustomPainter {
       textAlign: TextAlign.center,
     );
 
-    // Column labels along bottom & top frame
+    // Column labels along bottom frame (A-L normally, L-A when flipped)
     for (int c = 0; c < board.size; c++) {
-      final letter = String.fromCharCode('A'.codeUnitAt(0) + c);
+      final boardCol = flipBoard ? board.size - 1 - c : c;
+      final letter = String.fromCharCode('A'.codeUnitAt(0) + boardCol);
       textPainter.text = TextSpan(text: letter, style: style);
       textPainter.layout();
       final x = framePadding + (c + 0.5) * cellSize - textPainter.width / 2;
@@ -493,9 +512,10 @@ class _DaamBoardPainter extends CustomPainter {
       textPainter.paint(canvas, Offset(x, bottomY));
     }
 
-    // Row numbers along left frame (12 at top -> 1 at bottom)
+    // Row numbers along left frame (12->1 normally, 1->12 when flipped)
     for (int r = 0; r < board.size; r++) {
-      final number = '${board.size - r}';
+      final boardRow = flipBoard ? board.size - 1 - r : r;
+      final number = '${board.size - boardRow}';
       textPainter.text = TextSpan(text: number, style: style);
       textPainter.layout();
       final x = framePadding / 2 - textPainter.width / 2;
@@ -514,6 +534,7 @@ class _DaamBoardPainter extends CustomPainter {
         oldDelegate.previewPaths != previewPaths ||
         oldDelegate.forcedCaptureOrigins != forcedCaptureOrigins ||
         oldDelegate.lastMove != lastMove ||
-        oldDelegate.showCoordinates != showCoordinates;
+        oldDelegate.showCoordinates != showCoordinates ||
+        oldDelegate.flipBoard != flipBoard;
   }
 }
