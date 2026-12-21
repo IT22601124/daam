@@ -48,7 +48,7 @@ class DaamApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settings, _) {
           return MaterialApp(
-            title: 'Daam - Sri Lankan Board Game',
+            title: settings.strings.appMaterialTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme(),
             darkTheme: AppTheme.darkTheme(),

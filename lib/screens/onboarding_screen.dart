@@ -18,47 +18,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  static const List<_GuideSlide> _slides = [
-    _GuideSlide(
-      icon: Icons.grid_4x4_rounded,
-      accent: AppColors.primaryGold,
-      badge: 'STEP 1 OF 4',
-      title: '12×12 Board & White Spaces',
-      description:
-          'Traditional Sri Lankan Daam is played on a 12×12 checkered board.\n\n'
-          'Each player starts with 30 pieces placed on the white spaces across their first 5 ranks. You play from the bottom and move first.',
-      tip: 'Tap any of your pieces to highlight legal diagonal moves.',
-    ),
-    _GuideSlide(
-      icon: Icons.bolt_rounded,
-      accent: AppColors.accentTeal,
-      badge: 'STEP 2 OF 4',
-      title: 'Forward Moves & Multi-Hops',
-      description:
-          'Regular pieces move one white space diagonally forward onto an empty square.\n\n'
-          'Capture opponent pieces by hopping diagonally over them into an open space beyond. Multiple hops in a single turn are allowed whenever available.',
-      tip: 'Orange rings mark capture landing spots and jump paths.',
-    ),
-    _GuideSlide(
-      icon: Icons.workspace_premium_rounded,
-      accent: AppColors.accentAmber,
-      badge: 'STEP 3 OF 4',
-      title: 'Flying Kings & Edge Rebound',
-      description:
-          'Reach the opposite edge of the board to crown a King (Dama). Kings glide any number of empty squares diagonally.\n\n'
-          'King multi-captures continue along the same diagonal — except when a capture reaches a board edge, where it can rebound along the next diagonal!',
-      tip: 'Capture all opponent pieces to win the match.',
-    ),
-    _GuideSlide(
-      icon: Icons.smart_toy_rounded,
-      accent: AppColors.accentPurple,
-      badge: 'STEP 4 OF 4',
-      title: 'Offline AI & Custom Themes',
-      description:
-          'Challenge Easy, Medium (Minimax), or Hard (Alpha-Beta) AI anytime with zero internet required.\n\n'
-          'Switch between 3 premium board themes, toggle sound or Mandatory Capture rules in Settings, and track your Best Scores.',
-      tip: 'You can revisit these rules anytime from "How to Play".',
-    ),
+  static const List<(IconData, Color)> _slideMeta = [
+    (Icons.grid_4x4_rounded, AppColors.primaryGold),
+    (Icons.bolt_rounded, AppColors.accentTeal),
+    (Icons.workspace_premium_rounded, AppColors.accentAmber),
+    (Icons.smart_toy_rounded, AppColors.accentPurple),
   ];
 
   @override
@@ -82,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < _slides.length - 1) {
+    if (_currentPage < _slideMeta.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
@@ -95,7 +59,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLastPage = _currentPage == _slides.length - 1;
+    final strings = context.watch<SettingsProvider>().strings;
+    final localizedSlides = strings.onboardingSlides;
+    final slides = List.generate(
+      _slideMeta.length,
+      (i) => _GuideSlide(
+        icon: _slideMeta[i].$1,
+        accent: _slideMeta[i].$2,
+        badge: strings.stepBadge(i + 1, _slideMeta.length),
+        title: localizedSlides[i].$1,
+        description: localizedSlides[i].$2,
+        tip: localizedSlides[i].$3,
+      ),
+    );
+    final isLastPage = _currentPage == slides.length - 1;
 
     return Scaffold(
       body: SafeArea(
@@ -110,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Row(
                     children: [
                       Text(
-                        'GAME GUIDELINES',
+                        strings.guidelinesHeader,
                         style: theme.textTheme.labelMedium?.copyWith(
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w800,
@@ -120,7 +97,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const Spacer(),
                       TextButton(
                         onPressed: _completeOnboarding,
-                        child: const Text('Skip'),
+                        child: Text(strings.skip),
                       ),
                     ],
                   ),
@@ -130,12 +107,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
-                    itemCount: _slides.length,
+                    itemCount: slides.length,
                     onPageChanged: (index) {
                       setState(() => _currentPage = index);
                     },
                     itemBuilder: (context, index) {
-                      return _GuideSlideCard(slide: _slides[index]);
+                      return _GuideSlideCard(slide: slides[index]);
                     },
                   ),
                 ),
@@ -147,7 +124,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_slides.length, (index) {
+                        children: List.generate(slides.length, (index) {
                           final active = index == _currentPage;
                           return AnimatedContainer(
                             duration: const Duration(milliseconds: 220),
@@ -174,7 +151,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ? Icons.play_arrow_rounded
                                 : Icons.arrow_forward_rounded,
                           ),
-                          label: Text(isLastPage ? 'Start Playing' : 'Next'),
+                          label: Text(
+                            isLastPage ? strings.startPlaying : strings.next,
+                          ),
                         ),
                       ),
                     ],

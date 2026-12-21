@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/settings_provider.dart';
 
 /// Bottom action bar on the Game Screen: Undo, Restart, Sound Toggle, and Exit.
 class GameControlsBar extends StatelessWidget {
@@ -22,6 +25,7 @@ class GameControlsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = context.watch<SettingsProvider>().strings;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -37,26 +41,26 @@ class GameControlsBar extends StatelessWidget {
         children: [
           _ControlButton(
             icon: Icons.undo_rounded,
-            label: 'Undo',
+            label: strings.undo,
             enabled: canUndo,
             onTap: onUndo,
           ),
           _ControlButton(
             icon: Icons.refresh_rounded,
-            label: 'Restart',
+            label: strings.restart,
             onTap: onRestart,
           ),
           _ControlButton(
             icon: soundEnabled
                 ? Icons.volume_up_rounded
                 : Icons.volume_off_rounded,
-            label: soundEnabled ? 'Sound On' : 'Muted',
+            label: soundEnabled ? strings.soundOn : strings.muted,
             isHighlighted: soundEnabled,
             onTap: onToggleSound,
           ),
           _ControlButton(
             icon: Icons.home_rounded,
-            label: 'Menu',
+            label: strings.menu,
             onTap: onExit,
           ),
         ],

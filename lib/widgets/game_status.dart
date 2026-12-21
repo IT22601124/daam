@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/difficulty.dart';
 import '../models/piece.dart';
+import '../providers/settings_provider.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 import 'game_piece.dart';
 
 /// Displays a player or AI status banner with piece count, King count,
@@ -37,6 +40,7 @@ class PlayerStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final strings = context.watch<SettingsProvider>().strings;
     final activeBorderColor =
         side == PlayerSide.light ? AppColors.accentTeal : AppColors.primaryGold;
 
@@ -100,7 +104,10 @@ class PlayerStatusCard extends StatelessWidget {
                     ),
                     if (difficulty != null) ...[
                       const SizedBox(width: 6),
-                      _DifficultyChip(difficulty: difficulty!),
+                      _DifficultyChip(
+                        difficulty: difficulty!,
+                        strings: strings,
+                      ),
                     ],
                   ],
                 ),
@@ -120,7 +127,7 @@ class PlayerStatusCard extends StatelessWidget {
                     ],
                     Flexible(
                       child: Text(
-                        isThinking ? 'Thinking...' : subtitle,
+                        isThinking ? strings.thinking : subtitle,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: isActiveTurn
@@ -148,7 +155,7 @@ class PlayerStatusCard extends StatelessWidget {
                     ? palette.lightPieceEdge
                     : palette.darkPieceInner,
                 label: '$remainingPieces',
-                tooltip: 'Pieces left',
+                tooltip: strings.piecesLeftTooltip,
               ),
               if (kingCount > 0) ...[
                 const SizedBox(width: 6),
@@ -156,7 +163,7 @@ class PlayerStatusCard extends StatelessWidget {
                   icon: Icons.workspace_premium_rounded,
                   iconColor: palette.crownGold,
                   label: '$kingCount',
-                  tooltip: 'Kings (Dama)',
+                  tooltip: strings.kingsTooltip,
                 ),
               ],
               const SizedBox(width: 6),
@@ -164,7 +171,7 @@ class PlayerStatusCard extends StatelessWidget {
                 icon: Icons.gps_fixed_rounded,
                 iconColor: AppColors.accentCoral,
                 label: '+$capturedOpponentCount',
-                tooltip: 'Captured opponent pieces',
+                tooltip: strings.capturedPiecesTooltip,
               ),
             ],
           ),
@@ -217,9 +224,13 @@ class _StatPill extends StatelessWidget {
 }
 
 class _DifficultyChip extends StatelessWidget {
-  const _DifficultyChip({required this.difficulty});
+  const _DifficultyChip({
+    required this.difficulty,
+    required this.strings,
+  });
 
   final AiDifficulty difficulty;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +248,7 @@ class _DifficultyChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Text(
-        difficulty.title,
+        strings.difficultyTitle(difficulty),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
@@ -260,6 +271,7 @@ class MandatoryCaptureBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.watch<SettingsProvider>().strings;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -278,14 +290,16 @@ class MandatoryCaptureBanner extends StatelessWidget {
             color: AppColors.accentAmber,
           ),
           const SizedBox(width: 6),
-          Text(
-            captureCount > 1
-                ? 'Mandatory Capture • Must take $captureCount pieces'
-                : 'Mandatory Capture Available',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.accentAmber,
+          Flexible(
+            child: Text(
+              strings.mandatoryCaptureBanner(captureCount),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.accentAmber,
+              ),
             ),
           ),
         ],

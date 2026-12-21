@@ -124,7 +124,9 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final palette = context.watch<SettingsProvider>().boardPalette;
+    final settings = context.watch<SettingsProvider>();
+    final palette = settings.boardPalette;
+    final strings = settings.strings;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -288,7 +290,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            GameConstants.appSubtitle,
+                            strings.appSubtitle,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               letterSpacing: 0.5,
@@ -330,7 +332,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          '12×12 Classic • Offline AI',
+                          strings.splashTagline,
                           style: theme.textTheme.labelSmall?.copyWith(
                             letterSpacing: 1.0,
                             fontWeight: FontWeight.w600,

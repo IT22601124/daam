@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/difficulty.dart';
 import '../models/move.dart';
 import '../models/piece.dart';
 import '../providers/game_provider.dart';
@@ -110,21 +109,20 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
 
+    final strings = context.read<SettingsProvider>().strings;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restart Match?'),
-        content: const Text(
-          'Your current board progress will be reset for a fresh game.',
-        ),
+        title: Text(strings.restartDialogTitle),
+        content: Text(strings.restartDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Restart'),
+            child: Text(strings.restart),
           ),
         ],
       ),
@@ -141,21 +139,20 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
 
+    final strings = context.read<SettingsProvider>().strings;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave Match?'),
-        content: const Text(
-          'Return to the Main Menu? Current match progress will not be saved.',
-        ),
+        title: Text(strings.leaveDialogTitle),
+        content: Text(strings.leaveDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep Playing'),
+            child: Text(strings.keepPlaying),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Main Menu'),
+            child: Text(strings.mainMenu),
           ),
         ],
       ),
@@ -170,6 +167,7 @@ class _GameScreenState extends State<GameScreen>
   Widget build(BuildContext context) {
     final game = context.watch<GameProvider>();
     final settings = context.watch<SettingsProvider>();
+    final strings = settings.strings;
     final state = game.state;
     final board = state.board;
     final palette = settings.boardPalette;
@@ -199,9 +197,12 @@ class _GameScreenState extends State<GameScreen>
           title: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('DAAM • 12×12'),
+              Text(strings.gameTitle),
               Text(
-                'Move ${state.moveHistory.length} • ${game.difficulty.title} AI',
+                strings.moveAndDifficulty(
+                  state.moveHistory.length,
+                  game.difficulty,
+                ),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: Theme.of(context)
                           .colorScheme
@@ -214,12 +215,12 @@ class _GameScreenState extends State<GameScreen>
           actions: [
             if (state.isGameOver)
               IconButton(
-                tooltip: 'Show Result',
+                tooltip: strings.showResult,
                 icon: const Icon(Icons.emoji_events_rounded),
                 onPressed: _showGameOverModal,
               ),
             IconButton(
-              tooltip: 'Settings',
+              tooltip: strings.settings,
               icon: const Icon(Icons.settings_rounded),
               onPressed: () {
                 Navigator.of(context).push(
@@ -243,10 +244,12 @@ class _GameScreenState extends State<GameScreen>
                     // 1. Computer / AI Status Card (Top)
                     PlayerStatusCard(
                       side: PlayerSide.dark,
-                      title: 'Computer',
+                      title: strings.computer,
                       subtitle: isDarkTurn
-                          ? 'AI Turn'
-                          : (state.isGameOver ? 'Match Finished' : 'Waiting'),
+                          ? strings.aiTurn
+                          : (state.isGameOver
+                              ? strings.matchFinished
+                              : strings.waiting),
                       remainingPieces: darkPieces,
                       kingCount: darkKings,
                       capturedOpponentCount: state.darkCapturedCount,
@@ -298,8 +301,12 @@ class _GameScreenState extends State<GameScreen>
                                   )
                                 : state.lastMove != null
                                     ? Text(
-                                        'Last move: ${state.lastMove!.notation(board.size)}'
-                                        '${state.lastMove!.promotesToKing ? "  •  Crowned King!" : ""}',
+                                        strings.lastMoveText(
+                                          state.lastMove!.notation(board.size),
+                                          state.lastMove!.promotesToKing,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
                                             .textTheme
                                             .labelSmall
@@ -311,7 +318,9 @@ class _GameScreenState extends State<GameScreen>
                                             ),
                                       )
                                     : Text(
-                                        'Your turn — tap one of your pieces to begin',
+                                        strings.tapPieceToBegin,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
                                             .textTheme
                                             .labelSmall
@@ -363,12 +372,14 @@ class _GameScreenState extends State<GameScreen>
                     // 3. Human Player Status Card (Bottom)
                     PlayerStatusCard(
                       side: PlayerSide.light,
-                      title: 'You',
+                      title: strings.you,
                       subtitle: isLightTurn
                           ? (game.hasMandatoryCapture
-                              ? 'Your Turn • Capture Required'
-                              : 'Your Turn')
-                          : (state.isGameOver ? 'Match Finished' : 'Waiting'),
+                              ? strings.yourTurnCaptureRequired
+                              : strings.yourTurn)
+                          : (state.isGameOver
+                              ? strings.matchFinished
+                              : strings.waiting),
                       remainingPieces: lightPieces,
                       kingCount: lightKings,
                       capturedOpponentCount: state.lightCapturedCount,

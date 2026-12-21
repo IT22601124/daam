@@ -15,6 +15,12 @@ import 'settings_provider.dart';
 /// Callback triggered when a move starts animating on the board UI.
 typedef MoveAnimationCallback = Future<void> Function(Move move);
 
+/// Types of transient gameplay notices shown above the board.
+enum _StatusNoticeType {
+  mandatoryCapture,
+  blockedPiece,
+}
+
 /// Central state controller for an active offline Player-vs-AI Daam match.
 ///
 /// Coordinates touch selection, legal-move highlights, hop-by-hop animations,
@@ -51,7 +57,7 @@ class GameProvider extends ChangeNotifier {
   List<Move> _allLegalMoves = const [];
   Set<BoardPosition> _forcedCaptureOrigins = const {};
   int _mandatoryCaptureMaxCount = 0;
-  String? _statusNotice;
+  _StatusNoticeType? _statusNoticeType;
 
   bool _isAiThinking = false;
   bool _isAnimating = false;
@@ -80,7 +86,17 @@ class GameProvider extends ChangeNotifier {
   Set<BoardPosition> get forcedCaptureOrigins => _forcedCaptureOrigins;
   bool get hasMandatoryCapture => _forcedCaptureOrigins.isNotEmpty;
   int get mandatoryCaptureMaxCount => _mandatoryCaptureMaxCount;
-  String? get statusNotice => _statusNotice;
+  String? get statusNotice {
+    switch (_statusNoticeType) {
+      case null:
+        return null;
+      case _StatusNoticeType.mandatoryCapture:
+        return _settings.strings
+            .mandatoryCaptureNotice(_mandatoryCaptureMaxCount);
+      case _StatusNoticeType.blockedPiece:
+        return _settings.strings.blockedPieceNotice;
+    }
+  }
 
   bool get isAiThinking => _isAiThinking;
   bool get isAnimating => _isAnimating;
@@ -121,7 +137,7 @@ class GameProvider extends ChangeNotifier {
     _undoStack.clear();
     _selectedPosition = null;
     _selectedMoves = const [];
-    _statusNotice = null;
+    _statusNoticeType = null;
     _isAiThinking = false;
     _isAnimating = false;
     _hasRecordedResult = false;
@@ -168,7 +184,7 @@ class GameProvider extends ChangeNotifier {
         // Deselect on second tap
         _selectedPosition = null;
         _selectedMoves = const [];
-        _statusNotice = null;
+        _statusNoticeType = null;
         notifyListeners();
         return;
       }
@@ -178,7 +194,7 @@ class GameProvider extends ChangeNotifier {
       if (movesFromPos.isNotEmpty) {
         _selectedPosition = pos;
         _selectedMoves = movesFromPos;
-        _statusNotice = null;
+        _statusNoticeType = null;
         unawaited(_soundService.playSelect());
         notifyListeners();
         return;
@@ -186,9 +202,7 @@ class GameProvider extends ChangeNotifier {
 
       // Piece cannot legally move right now — explain clearly why!
       if (hasMandatoryCapture) {
-        _statusNotice = _mandatoryCaptureMaxCount > 1
-            ? 'Mandatory capture! Jump $_mandatoryCaptureMaxCount pieces with the highlighted piece.'
-            : 'Mandatory capture! Jump with the highlighted piece.';
+        _statusNoticeType = _StatusNoticeType.mandatoryCapture;
         // If only one piece can capture, auto-select it so its jump path lights up!
         if (_forcedCaptureOrigins.length == 1) {
           final forcedPos = _forcedCaptureOrigins.first;
@@ -204,7 +218,7 @@ class GameProvider extends ChangeNotifier {
         notifyListeners();
         return;
       } else {
-        _statusNotice = 'That piece has no legal moves right now.';
+        _statusNoticeType = _StatusNoticeType.blockedPiece;
         _selectedPosition = null;
         _selectedMoves = const [];
         notifyListeners();
@@ -213,10 +227,10 @@ class GameProvider extends ChangeNotifier {
     }
 
     // 3. Tapped an empty/unmovable square: clear selection.
-    if (_selectedPosition != null || _statusNotice != null) {
+    if (_selectedPosition != null || _statusNoticeType != null) {
       _selectedPosition = null;
       _selectedMoves = const [];
-      _statusNotice = null;
+      _statusNoticeType = null;
       notifyListeners();
     }
   }
@@ -233,7 +247,7 @@ class GameProvider extends ChangeNotifier {
     _state = previousHumanState;
     _selectedPosition = null;
     _selectedMoves = const [];
-    _statusNotice = null;
+    _statusNoticeType = null;
     _hasRecordedResult = false;
     _animatingMove = null;
     _animatingPiece = null;
@@ -270,7 +284,7 @@ class GameProvider extends ChangeNotifier {
 
     _selectedPosition = null;
     _selectedMoves = const [];
-    _statusNotice = null;
+    _statusNoticeType = null;
     _state = nextState;
     _isAnimating = true;
     _animatingMove = move;

@@ -6,6 +6,7 @@ import '../models/piece.dart';
 import '../providers/game_provider.dart';
 import '../providers/settings_provider.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 import '../utils/game_constants.dart';
 import '../widgets/game_piece.dart';
 import 'best_scores_screen.dart';
@@ -24,6 +25,7 @@ class HomeScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final settings = context.watch<SettingsProvider>();
     final palette = settings.boardPalette;
+    final strings = settings.strings;
 
     return Scaffold(
       body: Container(
@@ -56,12 +58,13 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 6),
 
                     // Brand Hero Logo: DAAM (දාම්)
-                    _DaamHeroLogo(palette: palette),
+                    _DaamHeroLogo(palette: palette, strings: strings),
                     const SizedBox(height: 22),
 
                     // Primary CTA: Play Against AI
                     _PrimaryPlayButton(
                       difficulty: settings.selectedDifficulty,
+                      strings: strings,
                       onPressed: () {
                         context
                             .read<GameProvider>()
@@ -79,9 +82,10 @@ class HomeScreen extends StatelessWidget {
                     _MenuActionTile(
                       icon: Icons.tune_rounded,
                       iconColor: AppColors.accentTeal,
-                      title: 'Difficulty Selection',
-                      subtitle:
-                          'Current: ${settings.selectedDifficulty.title} (${settings.selectedDifficulty.tagline})',
+                      title: strings.difficultySelection,
+                      subtitle: strings.currentDifficultySubtitle(
+                        settings.selectedDifficulty,
+                      ),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -96,10 +100,13 @@ class HomeScreen extends StatelessWidget {
                     _MenuActionTile(
                       icon: Icons.emoji_events_rounded,
                       iconColor: AppColors.primaryGold,
-                      title: 'Best Scores',
+                      title: strings.bestScores,
                       subtitle: settings.totalGamesPlayed == 0
-                          ? 'Track wins, streaks & fastest victories'
-                          : '${settings.totalWins} wins • Best streak: ${settings.highestStreak}',
+                          ? strings.bestScoresEmptySubtitle
+                          : strings.bestScoresStatsSubtitle(
+                              settings.totalWins,
+                              settings.highestStreak,
+                            ),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -114,8 +121,8 @@ class HomeScreen extends StatelessWidget {
                     _MenuActionTile(
                       icon: Icons.menu_book_rounded,
                       iconColor: AppColors.accentPurple,
-                      title: 'How to Play',
-                      subtitle: 'Traditional 12×12 Sri Lankan Daam rules',
+                      title: strings.howToPlay,
+                      subtitle: strings.howToPlaySubtitle,
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -130,9 +137,8 @@ class HomeScreen extends StatelessWidget {
                     _MenuActionTile(
                       icon: Icons.settings_rounded,
                       iconColor: AppColors.accentCoral,
-                      title: 'Settings',
-                      subtitle:
-                          'Board theme (${settings.boardTheme.displayName}), sound & hints',
+                      title: strings.settings,
+                      subtitle: strings.settingsSubtitle(settings.boardTheme),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -144,41 +150,41 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 22),
 
                     // Offline badge footer
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.offline_bolt_rounded,
-                              size: 16,
-                              color: AppColors.accentEmerald,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                '100% Offline • 12×12 Classic Daam',
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.72),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    // Center(
+                    //   child: Container(
+                    //     padding: const EdgeInsets.symmetric(
+                    //       horizontal: 14,
+                    //       vertical: 7,
+                    //     ),
+                    //     decoration: BoxDecoration(
+                    //       color: theme.colorScheme.onSurface
+                    //           .withValues(alpha: 0.06),
+                    //       borderRadius: BorderRadius.circular(20),
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisSize: MainAxisSize.min,
+                    //       children: [
+                    //         Icon(
+                    //           Icons.offline_bolt_rounded,
+                    //           size: 16,
+                    //           color: AppColors.accentEmerald,
+                    //         ),
+                    //         const SizedBox(width: 6),
+                    //         Flexible(
+                    //           child: Text(
+                    //             strings.offlineFooterBadge,
+                    //             overflow: TextOverflow.ellipsis,
+                    //             style: theme.textTheme.labelSmall?.copyWith(
+                    //               fontWeight: FontWeight.w600,
+                    //               color: theme.colorScheme.onSurface
+                    //                   .withValues(alpha: 0.72),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -191,9 +197,10 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _DaamHeroLogo extends StatelessWidget {
-  const _DaamHeroLogo({required this.palette});
+  const _DaamHeroLogo({required this.palette, required this.strings});
 
   final BoardPalette palette;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +311,7 @@ class _DaamHeroLogo extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          GameConstants.appSubtitle,
+          strings.appSubtitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
@@ -319,10 +326,12 @@ class _DaamHeroLogo extends StatelessWidget {
 class _PrimaryPlayButton extends StatelessWidget {
   const _PrimaryPlayButton({
     required this.difficulty,
+    required this.strings,
     required this.onPressed,
   });
 
   final AiDifficulty difficulty;
+  final AppStrings strings;
   final VoidCallback onPressed;
 
   @override
@@ -374,9 +383,9 @@ class _PrimaryPlayButton extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Play Against AI',
-                        style: TextStyle(
+                      Text(
+                        strings.playAgainstAi,
+                        style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF1E1302),
@@ -384,7 +393,7 @@ class _PrimaryPlayButton extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Quick Match • ${difficulty.title} AI',
+                        strings.quickMatchSubtitle(difficulty),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

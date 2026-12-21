@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/settings_provider.dart';
 import '../utils/app_colors.dart';
 
 /// Clear, player-friendly visual guide explaining the confirmed
@@ -7,11 +9,23 @@ import '../utils/app_colors.dart';
 class HowToPlayScreen extends StatelessWidget {
   const HowToPlayScreen({super.key});
 
+  static const List<(IconData, Color)> _sectionMeta = [
+    (Icons.grid_4x4_rounded, AppColors.primaryGold),
+    (Icons.open_with_rounded, AppColors.accentTeal),
+    (Icons.bolt_rounded, AppColors.accentAmber),
+    (Icons.workspace_premium_rounded, AppColors.primaryGoldLight),
+    (Icons.alt_route_rounded, AppColors.accentCoral),
+    (Icons.emoji_events_rounded, AppColors.accentEmerald),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final strings = context.watch<SettingsProvider>().strings;
+    final sections = strings.ruleSections;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('How to Play Daam'),
+        title: Text(strings.howToPlayTitle),
       ),
       body: SafeArea(
         child: Center(
@@ -19,62 +33,16 @@ class HowToPlayScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-              children: const [
-                _RuleCard(
-                  icon: Icons.grid_4x4_rounded,
-                  accent: AppColors.primaryGold,
-                  title: '1. Board & Setup (12×12)',
-                  body:
-                      'Played on a 12×12 checkered board with 30 pieces per player placed on the white spaces in the first five ranks on each player\'s side. '
-                      'You move first from the bottom side of the board.',
-                ),
-                SizedBox(height: 12),
-                _RuleCard(
-                  icon: Icons.open_with_rounded,
-                  accent: AppColors.accentTeal,
-                  title: '2. Regular Piece Movement',
-                  body:
-                      'Regular pieces move one white square diagonally forward onto an adjacent empty space. '
-                      'Regular pieces cannot move backward (only crowned Kings can move in all four diagonal directions).',
-                ),
-                SizedBox(height: 12),
-                _RuleCard(
-                  icon: Icons.bolt_rounded,
-                  accent: AppColors.accentAmber,
-                  title: '3. Capturing & Multiple Hops',
-                  body:
-                      'Opponent pieces are captured by hopping diagonally over them into the empty white space beyond. '
-                      'Multiple hops by one piece are allowed in a single turn whenever further jumps are possible. '
-                      '(Optional: you can enable Mandatory Capture in Settings for forced-jump variants.)',
-                ),
-                SizedBox(height: 12),
-                _RuleCard(
-                  icon: Icons.workspace_premium_rounded,
-                  accent: AppColors.primaryGoldLight,
-                  title: '4. Crowning a King (Dama)',
-                  body:
-                      'When a regular piece reaches the opposite edge of the board from where it started, it becomes a King (Dama).\n\n'
-                      'Kings may move diagonally any number of open spaces in any direction. '
-                      'They may not hop over friendly pieces, nor hop over opponent pieces except to capture them.',
-                ),
-                SizedBox(height: 12),
-                _RuleCard(
-                  icon: Icons.alt_route_rounded,
-                  accent: AppColors.accentCoral,
-                  title: '5. King Captures & Edge Rebound',
-                  body:
-                      'A King captures proceeding along its diagonal in one direction as long as the space beyond the opponent piece is empty.\n\n'
-                      'Multiple captures for a King can only be made along the SAME diagonal — EXCEPT when a capture brings the King to an edge of the board, '
-                      'where it may continue capturing along the next available diagonal if possible.',
-                ),
-                SizedBox(height: 12),
-                _RuleCard(
-                  icon: Icons.emoji_events_rounded,
-                  accent: AppColors.accentEmerald,
-                  title: '6. Winning the Game',
-                  body:
-                      'The player who captures all of the opponent\'s pieces (or leaves the opponent with no legal moves) wins!',
-                ),
+              children: [
+                for (int i = 0; i < sections.length; i++) ...[
+                  _RuleCard(
+                    icon: _sectionMeta[i].$1,
+                    accent: _sectionMeta[i].$2,
+                    title: sections[i].$1,
+                    body: sections[i].$2,
+                  ),
+                  if (i < sections.length - 1) const SizedBox(height: 12),
+                ],
               ],
             ),
           ),

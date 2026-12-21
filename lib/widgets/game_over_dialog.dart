@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/difficulty.dart';
 import '../models/game_state.dart';
+import '../providers/settings_provider.dart';
 import '../utils/app_colors.dart';
 
 /// Polished Game Over modal displaying winner, match summary, captured piece
@@ -23,6 +25,7 @@ class GameOverDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = context.watch<SettingsProvider>().strings;
     final isWin = state.status == GameStatus.lightWon;
     final isDraw = state.status == GameStatus.draw;
 
@@ -33,16 +36,16 @@ class GameOverDialog extends StatelessWidget {
             : AppColors.accentCoral;
 
     final headline = isWin
-        ? 'Victory!'
+        ? strings.victory
         : isDraw
-            ? 'Match Drawn'
-            : 'AI Wins';
+            ? strings.matchDrawn
+            : strings.aiWins;
 
     final winnerLabel = isWin
-        ? 'Winner: You (Light)'
+        ? strings.winnerYou
         : isDraw
-            ? 'Result: Draw'
-            : 'Winner: Computer (${difficulty.title})';
+            ? strings.resultDraw
+            : strings.winnerAi(difficulty);
 
     final iconData = isWin
         ? Icons.emoji_events_rounded
@@ -105,7 +108,7 @@ class GameOverDialog extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              state.endReason.description,
+              strings.endReasonDescription(state.endReason),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
@@ -123,20 +126,26 @@ class GameOverDialog extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _SummaryMetric(
-                    label: 'You Captured',
-                    value: '${state.lightCapturedCount}',
-                    color: AppColors.accentTeal,
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: strings.youCaptured,
+                      value: '${state.lightCapturedCount}',
+                      color: AppColors.accentTeal,
+                    ),
                   ),
-                  _SummaryMetric(
-                    label: 'AI Captured',
-                    value: '${state.darkCapturedCount}',
-                    color: AppColors.accentCoral,
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: strings.aiCaptured,
+                      value: '${state.darkCapturedCount}',
+                      color: AppColors.accentCoral,
+                    ),
                   ),
-                  _SummaryMetric(
-                    label: 'Total Moves',
-                    value: '${state.moveHistory.length}',
-                    color: AppColors.primaryGold,
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: strings.totalMoves,
+                      value: '${state.moveHistory.length}',
+                      color: AppColors.primaryGold,
+                    ),
                   ),
                 ],
               ),
@@ -149,7 +158,7 @@ class GameOverDialog extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: onPlayAgain,
                 icon: const Icon(Icons.replay_rounded),
-                label: const Text('Play Again'),
+                label: Text(strings.playAgain),
               ),
             ),
             const SizedBox(height: 10),
@@ -158,13 +167,13 @@ class GameOverDialog extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onBackToMenu,
                 icon: const Icon(Icons.home_rounded),
-                label: const Text('Back to Main Menu'),
+                label: Text(strings.backToMainMenu),
               ),
             ),
             const SizedBox(height: 6),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Review Final Board'),
+              child: Text(strings.reviewFinalBoard),
             ),
           ],
         ),
@@ -200,6 +209,9 @@ class _SummaryMetric extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),

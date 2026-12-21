@@ -25,6 +25,7 @@ class GameConstants {
   static const String keyShowCoordinates = 'daam_show_coordinates';
   static const String keyDarkMode = 'daam_dark_mode';
   static const String keyBoardTheme = 'daam_board_theme';
+  static const String keyLanguage = 'daam_language';
   static const String keyLastDifficulty = 'daam_last_difficulty';
   static const String keyHasSeenGuidelines = 'daam_has_seen_guidelines';
   static const String keyStatsPrefix = 'daam_stats_';

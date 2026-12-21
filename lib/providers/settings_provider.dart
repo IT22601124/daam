@@ -4,6 +4,7 @@ import '../models/difficulty.dart';
 import '../services/sound_service.dart';
 import '../services/storage_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 
 /// Manages user preferences, board theme, audio toggles, and saved best scores.
 class SettingsProvider extends ChangeNotifier {
@@ -24,6 +25,7 @@ class SettingsProvider extends ChangeNotifier {
   late bool _showCoordinates;
   late bool _darkMode;
   late BoardThemeType _boardTheme;
+  late AppLanguage _language;
   late AiDifficulty _selectedDifficulty;
   late bool _hasSeenGuidelines;
   final Map<AiDifficulty, DifficultyStats> _stats = {};
@@ -36,6 +38,8 @@ class SettingsProvider extends ChangeNotifier {
   bool get darkMode => _darkMode;
   BoardThemeType get boardTheme => _boardTheme;
   BoardPalette get boardPalette => AppColors.boardPalette(_boardTheme);
+  AppLanguage get language => _language;
+  AppStrings get strings => AppStrings(_language);
   AiDifficulty get selectedDifficulty => _selectedDifficulty;
   bool get hasSeenGuidelines => _hasSeenGuidelines;
 
@@ -61,6 +65,7 @@ class SettingsProvider extends ChangeNotifier {
     _showCoordinates = _storage.showCoordinates;
     _darkMode = _storage.darkMode;
     _boardTheme = _storage.boardTheme;
+    _language = _storage.language;
     _selectedDifficulty = _storage.lastDifficulty;
     _hasSeenGuidelines = _storage.hasSeenGuidelines;
 
@@ -123,6 +128,13 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setBoardTheme(BoardThemeType theme) async {
     _boardTheme = theme;
     await _storage.setBoardTheme(theme);
+    notifyListeners();
+  }
+
+  Future<void> setLanguage(AppLanguage language) async {
+    if (_language == language) return;
+    _language = language;
+    await _storage.setLanguage(language);
     notifyListeners();
   }
 

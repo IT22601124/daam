@@ -6,6 +6,7 @@ import 'package:daam/providers/game_provider.dart';
 import 'package:daam/providers/settings_provider.dart';
 import 'package:daam/services/sound_service.dart';
 import 'package:daam/services/storage_service.dart';
+import 'package:daam/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,6 +264,89 @@ void main() {
       // Tapping a blocked back-row white space piece (11, 1) shows a clear status notice
       await game.handleSquareTap(const BoardPosition(11, 1));
       expect(game.statusNotice, isNotNull);
+    });
+
+    testWidgets(
+        'Switching between English and Sinhala translates all screens cleanly',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final storage = await StorageService.init();
+      final sound = _SilentSoundService();
+
+      await tester.pumpWidget(
+        DaamApp(
+          storageService: storage,
+          soundService: sound,
+          showSplash: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open Settings and switch language to Sinhala
+      await tester.ensureVisible(find.text('Settings'));
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('English'), findsOneWidget);
+      expect(find.text('සිංහල'), findsOneWidget);
+
+      await tester.tap(find.text('සිංහල'));
+      await tester.pumpAndSettle();
+
+      expect(storage.language, AppLanguage.si);
+      expect(find.text('සැකසුම්'), findsOneWidget);
+      expect(find.text('රාජකීය තේක්ක'), findsOneWidget);
+
+      // Return to Home screen -> verify Sinhala labels
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('AI සමඟ ක්‍රීඩා කරන්න'), findsOneWidget);
+      expect(find.text('අපහසුතා මට්ටම'), findsOneWidget);
+      expect(find.text('හොඳම ලකුණු'), findsOneWidget);
+      expect(find.text('ක්‍රීඩා නීති'), findsOneWidget);
+
+      // Open How to Play in Sinhala
+      await tester.ensureVisible(find.text('ක්‍රීඩා නීති'));
+      await tester.tap(find.text('ක්‍රීඩා නීති'));
+      await tester.pumpAndSettle();
+      expect(find.text('දාම් ක්‍රීඩා කරන ආකාරය'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // Open Best Scores in Sinhala
+      await tester.ensureVisible(find.text('හොඳම ලකුණු'));
+      await tester.tap(find.text('හොඳම ලකුණු'));
+      await tester.pumpAndSettle();
+      expect(find.text('හොඳම ලකුණු'), findsOneWidget);
+      expect(find.text('පහසු AI'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // Open Difficulty Selection -> launch Game Screen in Sinhala
+      await tester.ensureVisible(find.text('අපහසුතා මට්ටම'));
+      await tester.tap(find.text('අපහසුතා මට්ටම'));
+      await tester.pumpAndSettle();
+      expect(find.text('අපහසුතා මට්ටම තෝරන්න'), findsOneWidget);
+      await tester.tap(find.text('පහසු'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('දාම් • 12×12'), findsOneWidget);
+      expect(find.text('පරිගණකය'), findsOneWidget);
+      expect(find.text('ඔබ'), findsOneWidget);
+      expect(find.text('ආපසු'), findsOneWidget);
+
+      // Open Settings from Game Screen and switch back to English
+      await tester.tap(find.byIcon(Icons.settings_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+
+      expect(storage.language, AppLanguage.en);
+      expect(find.text('Settings'), findsOneWidget);
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/difficulty.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 import '../utils/game_constants.dart';
 
 /// Persisted statistics and best scores for a single AI difficulty level.
@@ -99,6 +100,11 @@ class StorageService {
       BoardThemeTypeX.fromId(_prefs.getString(GameConstants.keyBoardTheme));
   Future<void> setBoardTheme(BoardThemeType theme) =>
       _prefs.setString(GameConstants.keyBoardTheme, theme.id);
+
+  AppLanguage get language =>
+      AppLanguageX.fromCode(_prefs.getString(GameConstants.keyLanguage));
+  Future<void> setLanguage(AppLanguage language) =>
+      _prefs.setString(GameConstants.keyLanguage, language.code);
 
   AiDifficulty get lastDifficulty =>
       AiDifficultyX.fromId(_prefs.getString(GameConstants.keyLastDifficulty));

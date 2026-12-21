@@ -6,6 +6,7 @@ import '../providers/game_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/storage_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 import 'game_screen.dart';
 
 /// Difficulty selection screen presenting visually distinct cards for
@@ -17,10 +18,11 @@ class DifficultyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = context.watch<SettingsProvider>();
+    final strings = settings.strings;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Difficulty'),
+        title: Text(strings.selectDifficultyTitle),
       ),
       body: SafeArea(
         child: Center(
@@ -30,7 +32,7 @@ class DifficultyScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 Text(
-                  'Choose your offline AI challenger',
+                  strings.chooseChallenger,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
                   ),
@@ -41,6 +43,7 @@ class DifficultyScreen extends StatelessWidget {
                     difficulty: difficulty,
                     stats: settings.statsFor(difficulty),
                     isSelected: settings.selectedDifficulty == difficulty,
+                    strings: strings,
                     onSelect: () async {
                       await settings.setSelectedDifficulty(difficulty);
                       if (!context.mounted) return;
@@ -68,12 +71,14 @@ class _DifficultyCard extends StatelessWidget {
     required this.difficulty,
     required this.stats,
     required this.isSelected,
+    required this.strings,
     required this.onSelect,
   });
 
   final AiDifficulty difficulty;
   final DifficultyStats stats;
   final bool isSelected;
+  final AppStrings strings;
   final VoidCallback onSelect;
 
   @override
@@ -91,11 +96,7 @@ class _DifficultyCard extends StatelessWidget {
       AiDifficulty.hard => Icons.local_fire_department_rounded,
     };
 
-    final engineBadge = switch (difficulty) {
-      AiDifficulty.easy => 'Smart Legal Play',
-      AiDifficulty.medium => 'Minimax AI • Depth ${difficulty.searchDepth}',
-      AiDifficulty.hard => 'Alpha-Beta AI • Depth ${difficulty.searchDepth}',
-    };
+    final engineBadge = strings.difficultyEngineBadge(difficulty);
 
     return Container(
       decoration: BoxDecoration(
@@ -147,7 +148,7 @@ class _DifficultyCard extends StatelessWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
-                                difficulty.title,
+                                strings.difficultyTitle(difficulty),
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   color: accent,
@@ -164,7 +165,7 @@ class _DifficultyCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    'SELECTED',
+                                    strings.selectedBadge,
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
@@ -176,7 +177,7 @@ class _DifficultyCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            difficulty.tagline,
+                            strings.difficultyTagline(difficulty),
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: theme.colorScheme.onSurface
@@ -195,7 +196,7 @@ class _DifficultyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  difficulty.description,
+                  strings.difficultyDescription(difficulty),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     height: 1.4,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
@@ -210,7 +211,11 @@ class _DifficultyCard extends StatelessWidget {
                     _TagChip(label: engineBadge, color: accent),
                     if (stats.gamesPlayed > 0)
                       Text(
-                        '${stats.wins}W - ${stats.losses}L (${stats.winRate.toStringAsFixed(0)}%)',
+                        strings.difficultyRecord(
+                          stats.wins,
+                          stats.losses,
+                          stats.winRate,
+                        ),
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: theme.colorScheme.onSurface
@@ -219,7 +224,7 @@ class _DifficultyCard extends StatelessWidget {
                       )
                     else
                       Text(
-                        'No games yet',
+                        strings.noGamesYet,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.5),

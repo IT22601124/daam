@@ -5,6 +5,7 @@ import '../models/difficulty.dart';
 import '../providers/settings_provider.dart';
 import '../services/storage_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 
 /// Displays offline Best Scores, win streaks, and per-difficulty statistics.
 class BestScoresScreen extends StatelessWidget {
@@ -14,10 +15,11 @@ class BestScoresScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = context.watch<SettingsProvider>();
+    final strings = settings.strings;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Best Scores'),
+        title: Text(strings.bestScores),
       ),
       body: SafeArea(
         child: Center(
@@ -47,21 +49,21 @@ class BestScoresScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _OverallMetric(
-                          label: 'Games',
+                          label: strings.games,
                           value: '${settings.totalGamesPlayed}',
                           color: theme.colorScheme.onSurface,
                         ),
                       ),
                       Expanded(
                         child: _OverallMetric(
-                          label: 'Total Wins',
+                          label: strings.totalWins,
                           value: '${settings.totalWins}',
                           color: AppColors.accentEmerald,
                         ),
                       ),
                       Expanded(
                         child: _OverallMetric(
-                          label: 'Best Streak',
+                          label: strings.bestStreak,
                           value: '${settings.highestStreak}',
                           color: AppColors.primaryGold,
                         ),
@@ -76,6 +78,7 @@ class BestScoresScreen extends StatelessWidget {
                   _DifficultyScoreCard(
                     difficulty: difficulty,
                     stats: settings.statsFor(difficulty),
+                    strings: strings,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -131,10 +134,12 @@ class _DifficultyScoreCard extends StatelessWidget {
   const _DifficultyScoreCard({
     required this.difficulty,
     required this.stats,
+    required this.strings,
   });
 
   final AiDifficulty difficulty;
   final DifficultyStats stats;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +170,7 @@ class _DifficultyScoreCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '${difficulty.title} AI',
+                    strings.aiTierLabel(difficulty),
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -183,7 +188,7 @@ class _DifficultyScoreCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Win ${stats.winRate.toStringAsFixed(0)}%',
+                    strings.winRateBadge(stats.winRate),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -196,10 +201,10 @@ class _DifficultyScoreCard extends StatelessWidget {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: _MiniStat(label: 'Wins', value: '${stats.wins}')),
-                Expanded(child: _MiniStat(label: 'Losses', value: '${stats.losses}')),
-                Expanded(child: _MiniStat(label: 'Draws', value: '${stats.draws}')),
-                Expanded(child: _MiniStat(label: 'Streak', value: '${stats.bestStreak}')),
+                Expanded(child: _MiniStat(label: strings.wins, value: '${stats.wins}')),
+                Expanded(child: _MiniStat(label: strings.losses, value: '${stats.losses}')),
+                Expanded(child: _MiniStat(label: strings.draws, value: '${stats.draws}')),
+                Expanded(child: _MiniStat(label: strings.streak, value: '${stats.bestStreak}')),
               ],
             ),
             const Divider(height: 24),
@@ -208,13 +213,13 @@ class _DifficultyScoreCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 Text(
-                  'Fastest Win: ${stats.fewestMovesToWin != null ? "${stats.fewestMovesToWin} moves" : "—"}',
+                  strings.fastestWin(stats.fewestMovesToWin),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
                   ),
                 ),
                 Text(
-                  'Best Captures: ${stats.mostCapturesInGame}',
+                  strings.bestCaptures(stats.mostCapturesInGame),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
                   ),
